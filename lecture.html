@@ -3,8 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AMC 10 mini-lecture with key concepts, formulas, and knowledge review.">
+
+  <!-- Primary SEO (updated dynamically by JS per week) -->
   <title>Lecture — AMC 10 Prep</title>
+  <meta name="description" content="AMC 10 mini-lecture with key concepts, formulas, and step-by-step knowledge review. Part of a free 25-week competition math prep course.">
+  <meta name="keywords" content="AMC 10 lecture, competition math concepts, math formulas, AMC 10 prep, math olympiad study guide">
+  <meta name="author" content="AMC 10 Prep">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://lhp620.github.io/amc10/lecture.html" id="canonicalTag">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lhp620.github.io/amc10/lecture.html" id="ogUrl">
+  <meta property="og:title" content="AMC 10 Lecture — Competition Math Prep" id="ogTitle">
+  <meta property="og:description" content="Structured mini-lecture with key formulas and concepts for AMC 10 competition math preparation." id="ogDesc">
+  <meta property="og:image" content="https://lhp620.github.io/amc10/screenshots/lecture_page.png">
+  <meta property="og:site_name" content="AMC 10 Prep">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AMC 10 Lecture — Competition Math Prep" id="twTitle">
+  <meta name="twitter:description" content="Structured mini-lecture covering competition math concepts with KaTeX-rendered formulas." id="twDesc">
+  <meta name="twitter:image" content="https://lhp620.github.io/amc10/screenshots/lecture_page.png">
+
+  <!-- Theme -->
+  <meta name="theme-color" content="#0f0f1a">
+
+  <!-- JSON-LD: LearningResource -->
+  <script type="application/ld+json" id="ldJson">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "AMC 10 Prep Lecture",
+    "description": "Weekly mini-lecture covering competition math concepts for AMC 10 preparation.",
+    "url": "https://lhp620.github.io/amc10/lecture.html",
+    "isPartOf": {
+      "@type": "Course",
+      "name": "AMC 10 Competition Math — 25-Week Prep Course",
+      "url": "https://lhp620.github.io/amc10/"
+    },
+    "educationalLevel": "Middle School, High School",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
+    "learningResourceType": "Lecture"
+  }
+  </script>
+
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -149,10 +198,41 @@
       App.markLectureRead(weekId);
 
       // Set header
-      document.title = `${week.title} — AMC 10 Prep`;
+      document.title = `${week.title} — AMC 10 Prep | Week ${week.week}`;
       document.getElementById('breadcrumbTitle').textContent = week.title;
       document.getElementById('lectureTitle').textContent = week.title;
       document.getElementById('weekTag').innerHTML = `${week.icon} Week ${week.week} · Batch ${week.batch || 1}`;
+
+      // Dynamic SEO: update meta tags to be unique per week
+      const pageUrl = `https://lhp620.github.io/amc10/lecture.html?week=${week.id}`;
+      const desc = `Week ${week.week} — ${week.title}: AMC 10 competition math lecture with key formulas, examples, and ${week.problems.length} graded practice problems.`;
+      document.querySelector('meta[name="description"]').setAttribute('content', desc);
+      document.getElementById('canonicalTag').setAttribute('href', pageUrl);
+      document.getElementById('ogUrl').setAttribute('content', pageUrl);
+      document.getElementById('ogTitle').setAttribute('content', `${week.title} — AMC 10 Prep`);
+      document.getElementById('ogDesc').setAttribute('content', desc);
+      document.getElementById('twTitle').setAttribute('content', `${week.title} — AMC 10 Prep`);
+      document.getElementById('twDesc').setAttribute('content', desc);
+      // Update JSON-LD with week-specific data
+      const ld = document.getElementById('ldJson');
+      if (ld) {
+        ld.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          'name': `${week.title} — AMC 10 Prep Week ${week.week}`,
+          'description': desc,
+          'url': pageUrl,
+          'isPartOf': {
+            '@type': 'Course',
+            'name': 'AMC 10 Competition Math — 25-Week Prep Course',
+            'url': 'https://lhp620.github.io/amc10/'
+          },
+          'educationalLevel': 'Middle School, High School',
+          'isAccessibleForFree': true,
+          'inLanguage': 'en',
+          'learningResourceType': 'Lecture'
+        }, null, 2);
+      }
 
       // Set lecture content
       document.getElementById('lectureContent').innerHTML = week.recap;

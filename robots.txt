@@ -1,0 +1,8 @@
+# AMC 10 Prep — robots.txt
+# Allow all crawlers to index the full site
+
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://lhp620.github.io/amc10/sitemap.xml
