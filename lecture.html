@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AMC 10 mini-lecture with key concepts, formulas, and knowledge review.">
+  <title>Lecture — AMC 10 Prep</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-icon">🧮</span>
+        AMC 10 Prep
+      </a>
+      <div class="nav-progress">
+        <span id="navProgressText">0/0</span>
+        <div class="nav-progress-bar">
+          <div class="nav-progress-fill" id="navProgressFill" style="width:0%"></div>
+        </div>
+        <span>solved</span>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="lecture-layout">
+
+      <!-- Sidebar -->
+      <aside class="lecture-sidebar" id="lectureSidebar">
+        <ul class="sidebar-nav" id="sidebarNav">
+          <!-- Populated by JS -->
+        </ul>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lecture-main" id="lectureMain">
+        <div class="lecture-header" id="lectureHeader">
+          <div class="breadcrumb">
+            <a href="index.html">Home</a> &nbsp;/&nbsp; <span id="breadcrumbTitle">Lecture</span>
+          </div>
+          <h1 id="lectureTitle">Loading...</h1>
+          <div class="week-tag" id="weekTag"></div>
+        </div>
+
+        <!-- Pacing Guide -->
+        <div class="pacing-guide" id="pacingGuide">
+          <h3>📅 Suggested Pacing (6 hours total)</h3>
+          <div class="pacing-timeline">
+            <div class="pacing-day">
+              <span class="day-label">Day 1</span>
+              <span class="day-desc">Read lecture, solve problems 1–3 (⭐ Easy) — 60 min</span>
+            </div>
+            <div class="pacing-day">
+              <span class="day-label">Day 2</span>
+              <span class="day-desc">Solve problems 4–6 (⭐⭐ Medium) — 60 min</span>
+            </div>
+            <div class="pacing-day">
+              <span class="day-label">Day 3</span>
+              <span class="day-desc">Solve problems 7–8+ (⭐⭐⭐ Hard) — 60 min</span>
+            </div>
+            <div class="pacing-day">
+              <span class="day-label">Day 4</span>
+              <span class="day-desc">Review mistakes, redo missed problems — 60 min</span>
+            </div>
+            <div class="pacing-day">
+              <span class="day-label">Day 5</span>
+              <span class="day-desc">Work through 2–3 real AMC problems — 60 min</span>
+            </div>
+            <div class="pacing-day">
+              <span class="day-label">Weekend</span>
+              <span class="day-desc">Mixed review from this week + previous weeks — 60 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lecture Content -->
+        <div class="lecture-content" id="lectureContent">
+          <p>Loading lecture...</p>
+        </div>
+
+        <!-- Practice CTA -->
+        <div class="practice-cta" id="practiceCta">
+          <h3>Ready to Practice? 🚀</h3>
+          <p>Test your understanding with <span id="ctaProblemCount">10</span> graded problems.</p>
+          <a class="btn btn-primary btn-lg" id="startPracticeBtn" href="#">
+            Start Practice →
+          </a>
+        </div>
+
+        <!-- AMC References -->
+        <div class="amc-refs" id="amcRefs" style="display:none;">
+          <h3>📌 Real AMC Problems for Extra Practice</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+            Look these up on <a href="https://artofproblemsolving.com/wiki" target="_blank" rel="noopener"
+            style="color:var(--accent-blue);text-decoration:none;">AoPS Wiki</a> — search "YYYY AMC 10A/B Problem #N"
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Problem</th>
+                <th>Difficulty</th>
+                <th>Topic Focus</th>
+              </tr>
+            </thead>
+            <tbody id="amcRefsBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    AMC 10 Prep &copy; 2026 — Built for future math champions 🏆
+  </footer>
+
+  <!-- Scripts -->
+  <script src="data/batch1.js"></script>
+  <script src="data/batch2.js"></script>
+  <script src="data/batch3.js"></script>
+  <script src="data/batch4.js"></script>
+  <script src="data/batch5.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const weekId = App.getParam('week');
+      if (!weekId) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const week = ContentRegistry.getWeek(weekId);
+      if (!week) {
+        document.getElementById('lectureContent').innerHTML =
+          '<div class="empty-state"><div class="icon">🔍</div><p>Week not found.</p></div>';
+        return;
+      }
+
+      // Mark lecture as read
+      App.markLectureRead(weekId);
+
+      // Set header
+      document.title = `${week.title} — AMC 10 Prep`;
+      document.getElementById('breadcrumbTitle').textContent = week.title;
+      document.getElementById('lectureTitle').textContent = week.title;
+      document.getElementById('weekTag').innerHTML = `${week.icon} Week ${week.week} · Batch ${week.batch || 1}`;
+
+      // Set lecture content
+      document.getElementById('lectureContent').innerHTML = week.recap;
+
+      // Practice CTA
+      document.getElementById('ctaProblemCount').textContent = week.problems.length;
+      document.getElementById('startPracticeBtn').href = `practice.html?week=${week.id}`;
+
+      // AMC References
+      if (week.amcRefs && week.amcRefs.length > 0) {
+        document.getElementById('amcRefs').style.display = '';
+        const tbody = document.getElementById('amcRefsBody');
+        week.amcRefs.forEach(ref => {
+          const diffClass = ref.difficulty.toLowerCase().replace(/[\s-]+/g, '-');
+          let badgeClass = 'medium';
+          if (diffClass.includes('easy')) badgeClass = 'easy';
+          else if (diffClass.includes('hard') && !diffClass.includes('medium')) badgeClass = 'hard';
+          else if (diffClass.includes('medium-hard')) badgeClass = 'medium-hard';
+
+          tbody.innerHTML += `
+            <tr>
+              <td>${ref.year} ${ref.contest} #${ref.number}</td>
+              <td><span class="diff-badge ${badgeClass}">${ref.difficulty}</span></td>
+              <td>${ref.topic}</td>
+            </tr>
+          `;
+        });
+      }
+
+      // Sidebar navigation
+      const allWeeks = ContentRegistry.getAllWeeks();
+      const sidebar = document.getElementById('sidebarNav');
+      allWeeks.forEach(w => {
+        const wp = App.getWeekProgress(w.id);
+        const isActive = w.id === weekId;
+        const hasProgress = wp.completed;
+        sidebar.innerHTML += `
+          <li>
+            <a href="lecture.html?week=${w.id}" class="${isActive ? 'active' : ''}">
+              <span class="nav-icon">${w.icon}</span>
+              <span>Week ${w.week}</span>
+              ${hasProgress ? '<span class="nav-check">✓</span>' : ''}
+            </a>
+          </li>
+        `;
+      });
+
+      // Render math
+      App.renderMath();
+      App.updateNavProgress();
+    });
+  </script>
+</body>
+</html>
