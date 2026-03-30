@@ -76,6 +76,12 @@ This is a **pure static website** — no build tools, no server, no dependencies
 
 ---
 
+## 🐛 Feedback & Bug Reports
+
+If you find any bugs, have suggestions, or want to view the source code, please visit the [GitHub Repository](https://github.com/lhp620/AMC10) or directly report them on the [Issues page](https://github.com/lhp620/AMC10/issues).
+
+---
+
 ## 📚 Full Curriculum — 25 Weeks · 250 Problems
 
 | Week | Topic | Batch |
