@@ -6,7 +6,8 @@
 const PracticeEngine = (() => {
   let currentWeek = null;
   let currentProblemIndex = 0;
-  let answered = {}; // { problemId: 'correct' | 'incorrect' | 'skipped' }
+  let answered = {}; // { problemId: 'correct' | 'partial' | 'incorrect' } — finalized only
+  let attempts = {}; // { problemId: number } — running attempt count
   let solutionRevealed = false;
 
   function init() {
@@ -26,6 +27,7 @@ const PracticeEngine = (() => {
     // Load existing progress
     const wp = App.getWeekProgress(weekId);
     answered = { ...wp.problems };
+    attempts = { ...(wp.attempts || {}) };
 
     // Set page title
     document.title = `Practice: ${currentWeek.title} — AMC 10 Prep`;
@@ -53,6 +55,7 @@ const PracticeEngine = (() => {
 
       if (idx === currentProblemIndex) dot.classList.add('current');
       if (answered[prob.id] === 'correct') dot.classList.add('correct');
+      else if (answered[prob.id] === 'partial') dot.classList.add('partial');
       else if (answered[prob.id] === 'incorrect') dot.classList.add('incorrect');
       else if (answered[prob.id] === 'skipped') dot.classList.add('skipped');
 
@@ -65,7 +68,7 @@ const PracticeEngine = (() => {
     const total = currentWeek.problems.length;
     // Only count problems where user actually submitted an answer (correct or incorrect)
     const attempted = currentWeek.problems.filter(p =>
-      answered[p.id] === 'correct' || answered[p.id] === 'incorrect'
+      answered[p.id] === 'correct' || answered[p.id] === 'partial' || answered[p.id] === 'incorrect'
     ).length;
     const pct = Math.round((attempted / total) * 100);
 
@@ -81,6 +84,10 @@ const PracticeEngine = (() => {
 
     const diff = App.difficultyStars(prob.difficulty);
     const prevAnswer = answered[prob.id];
+    const attemptCount = attempts[prob.id] || 0;
+    const isFinalized = !!prevAnswer;
+    const attemptsLeft = 3 - attemptCount;
+    const inputClass = prevAnswer === 'correct' ? 'correct' : prevAnswer === 'partial' ? 'partial' : prevAnswer === 'incorrect' ? 'incorrect' : '';
 
     const area = document.getElementById('practiceArea');
     area.innerHTML = `
@@ -95,13 +102,18 @@ const PracticeEngine = (() => {
         <div class="problem-statement">${prob.statement}</div>
 
         <div class="answer-section" id="answerSection">
+          ${!isFinalized && attemptCount > 0 ? `
+            <div class="attempt-feedback">
+              ❌ Incorrect &nbsp;·&nbsp; ${attemptsLeft} ${attemptsLeft === 1 ? 'try' : 'tries'} remaining
+            </div>
+          ` : ''}
           <div class="answer-input-group">
-            <input type="text" class="answer-input ${prevAnswer === 'correct' ? 'correct' : prevAnswer === 'incorrect' ? 'incorrect' : ''}"
+            <input type="text" class="answer-input ${inputClass}"
                    id="answerInput"
                    placeholder="Type your answer…"
                    autocomplete="off"
-                   ${prevAnswer ? 'disabled' : ''}>
-            ${!prevAnswer ? `
+                   ${isFinalized ? 'disabled' : ''}>
+            ${!isFinalized ? `
               <button class="btn btn-primary" id="checkBtn" onclick="PracticeEngine.checkAnswer()">
                 Check
               </button>
@@ -109,7 +121,7 @@ const PracticeEngine = (() => {
           </div>
         </div>
 
-        ${prevAnswer || false ? `
+        ${isFinalized ? `
           <div class="solution-section" id="solutionSection">
             ${renderSolutionHTML(prob, prevAnswer)}
           </div>
@@ -126,7 +138,7 @@ const PracticeEngine = (() => {
             ` : '<div></div>'}
           </div>
           <div class="btn-group">
-            ${!prevAnswer ? `
+            ${!isFinalized ? `
               <button class="btn btn-secondary btn-sm" onclick="PracticeEngine.showSolution()">
                 💡 Show Solution
               </button>
@@ -162,14 +174,16 @@ const PracticeEngine = (() => {
   }
 
   function renderSolutionHTML(prob, result) {
+    const labelMap = {
+      correct:   '✅ Correct! (+1 point)',
+      partial:   '✅ Correct! (+0.5 points)',
+      incorrect: '❌ Incorrect (0 points)',
+    };
+    const label = labelMap[result] || '💡 Solution';
     return `
       <div class="solution-content">
-        <div class="solution-label">
-          ${result === 'correct' ? '✅ Correct!' : result === 'incorrect' ? '❌ Incorrect' : '💡 Solution'}
-        </div>
-        <div class="correct-answer-display">
-          Answer: ${prob.answer}
-        </div>
+        <div class="solution-label">${label}</div>
+        <div class="correct-answer-display">Answer: ${prob.answer}</div>
         <div class="solution-text">${prob.solution}</div>
       </div>
     `;
@@ -191,31 +205,26 @@ const PracticeEngine = (() => {
     const isCorrect = normalize(userAnswer) === normalize(prob.answer)
       || normalize(userAnswer) === normalize(prob.answer.replace(/[^\d.\-\/√πa-z]/gi, ''));
 
-    const result = isCorrect ? 'correct' : 'incorrect';
-    answered[prob.id] = result;
-    App.saveProblemResult(currentWeek.id, prob.id, result);
-
-    input.classList.add(result);
-    input.disabled = true;
-
-    // Remove check button
-    const checkBtn = document.getElementById('checkBtn');
-    if (checkBtn) checkBtn.remove();
-
-    // Show solution
-    const section = document.getElementById('solutionSection');
-    section.style.display = '';
-    section.innerHTML = renderSolutionHTML(prob, result);
-    App.renderMath(section);
+    const attemptNum = (attempts[prob.id] || 0) + 1;
+    attempts[prob.id] = attemptNum;
+    App.saveAttemptCount(currentWeek.id, prob.id, attemptNum);
 
     if (isCorrect) {
-      App.toast('🎉 Correct!', 'success');
+      const result = attemptNum === 1 ? 'correct' : 'partial';
+      answered[prob.id] = result;
+      App.saveProblemResult(currentWeek.id, prob.id, result);
+      App.toast(result === 'correct' ? '🎉 Correct! +1 point' : '✅ Correct! +0.5 points', 'success');
+      if (result === 'correct') App.confetti();
+    } else if (attemptNum >= 3) {
+      answered[prob.id] = 'incorrect';
+      App.saveProblemResult(currentWeek.id, prob.id, 'incorrect');
+      App.toast('❌ No more tries — see the solution', 'error');
     } else {
-      App.toast('Not quite — review the solution', 'error');
+      const remaining = 3 - attemptNum;
+      App.toast(`❌ Incorrect — ${remaining} ${remaining === 1 ? 'try' : 'tries'} remaining`, 'error');
     }
 
-    renderDots();
-    updateProgressBar();
+    renderProblem();
     App.updateNavProgress();
   }
 
@@ -250,10 +259,12 @@ const PracticeEngine = (() => {
 
   function showResults() {
     const total = currentWeek.problems.length;
-    const correct = currentWeek.problems.filter(p => answered[p.id] === 'correct').length;
-    const incorrect = currentWeek.problems.filter(p => answered[p.id] === 'incorrect').length;
-    const skipped = currentWeek.problems.filter(p => answered[p.id] === 'skipped' || !answered[p.id]).length;
-    const pct = Math.round((correct / total) * 100);
+    const correctCount  = currentWeek.problems.filter(p => answered[p.id] === 'correct').length;
+    const partialCount  = currentWeek.problems.filter(p => answered[p.id] === 'partial').length;
+    const incorrectCount = currentWeek.problems.filter(p => answered[p.id] === 'incorrect').length;
+    const skipped = total - correctCount - partialCount - incorrectCount;
+    const points = correctCount + partialCount * 0.5;
+    const pct = Math.round((points / total) * 100);
 
     let icon = '🎯';
     let msg = 'Keep practicing!';
@@ -270,22 +281,28 @@ const PracticeEngine = (() => {
 
         <div class="results-score">
           <div class="results-score-item">
-            <div class="results-score-value green">${correct}</div>
-            <div class="results-score-label">Correct</div>
+            <div class="results-score-value green">${correctCount}</div>
+            <div class="results-score-label">Correct (+1)</div>
           </div>
           <div class="results-score-item">
-            <div class="results-score-value red">${incorrect}</div>
-            <div class="results-score-label">Incorrect</div>
+            <div class="results-score-value gold">${partialCount}</div>
+            <div class="results-score-label">Partial (+½)</div>
           </div>
           <div class="results-score-item">
-            <div class="results-score-value gold">${skipped}</div>
+            <div class="results-score-value red">${incorrectCount}</div>
+            <div class="results-score-label">Incorrect (0)</div>
+          </div>
+          ${skipped > 0 ? `
+          <div class="results-score-item">
+            <div class="results-score-value" style="color:var(--text-muted)">${skipped}</div>
             <div class="results-score-label">Skipped</div>
           </div>
+          ` : ''}
         </div>
 
         <div style="margin-bottom:32px;">
-          <div style="font-size:3rem; font-weight:800; color:var(--text-bright);">${pct}%</div>
-          <div style="font-size:0.88rem; color:var(--text-muted);">Score</div>
+          <div style="font-size:3rem; font-weight:800; color:var(--text-bright);">${points}/${total}</div>
+          <div style="font-size:0.88rem; color:var(--text-muted);">Points &nbsp;·&nbsp; ${pct}%</div>
         </div>
 
         <div class="results-actions">

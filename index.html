@@ -93,6 +93,7 @@
       <ul class="nav-links">
         <li><a href="https://github.com/lhp620/AMC10" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/lhp620/AMC10/issues" target="_blank" rel="noopener">Report Bug</a></li>
+        <li><a href="https://ko-fi.com/lllstudio" target="_blank" rel="noopener" style="color: var(--accent-gold);">☕ Ko-fi</a></li>
       </ul>
       <div class="nav-progress">
         <span id="navProgressText">0/0</span>
@@ -109,6 +110,7 @@
     <div class="hero-badge">🏅 Competition Math Training</div>
     <h1>AMC 10 Prep</h1>
     <p>Master competition math one topic at a time. Structured weekly lessons with graded practice — from easy to AMC-hard.</p>
+    <a href="https://ko-fi.com/lllstudio" target="_blank" rel="noopener" class="kofi-btn">☕ Support this project on Ko-fi</a>
   </section>
 
   <!-- Stats -->
@@ -144,6 +146,8 @@
       <a href="https://github.com/lhp620/AMC10" target="_blank" rel="noopener" style="color: var(--text-secondary); text-decoration: none;">GitHub Repository</a>
       <span style="margin: 0 8px; color: var(--text-muted);">|</span>
       <a href="https://github.com/lhp620/AMC10/issues" target="_blank" rel="noopener" style="color: var(--text-secondary); text-decoration: none;">Report a Bug</a>
+      <span style="margin: 0 8px; color: var(--text-muted);">|</span>
+      <a href="https://ko-fi.com/lllstudio" target="_blank" rel="noopener" style="color: var(--accent-gold); text-decoration: none;">☕ Support on Ko-fi</a>
     </div>
   </footer>
 
@@ -213,9 +217,9 @@
       const wp = App.getWeekProgress(week.id);
       const totalProbs = week.problems.length;
       const solvedCount = week.problems.filter(p =>
-        wp.problems[p.id] === 'correct' || wp.problems[p.id] === 'incorrect'
+        wp.problems[p.id] === 'correct' || wp.problems[p.id] === 'partial' || wp.problems[p.id] === 'incorrect'
       ).length;
-      const correctCount = wp.score || 0;
+      const score = wp.score || 0;
       const pct = totalProbs > 0 ? Math.round((solvedCount / totalProbs) * 100) : 0;
       const easyCount = week.problems.filter(p => p.difficulty === 1).length;
       const medCount  = week.problems.filter(p => p.difficulty === 2).length;
@@ -242,14 +246,15 @@
           </div>
           <div class="week-card-progress-text">
             <span>${solvedCount}/${totalProbs} answered</span>
-            ${correctCount > 0 ? `<span class="score">${correctCount} correct</span>` : ''}
+            ${score > 0 ? `<span class="score">${score} pts</span>` : ''}
           </div>
         </div>
         <div class="week-card-footer">
-          <a href="lecture.html?week=${week.id}" class="btn btn-primary btn-sm week-card-btn">Study →</a>
+          <a href="lecture.html?week=${week.id}" class="btn btn-primary btn-sm week-card-btn" onclick="event.stopPropagation()">Study →</a>
           <button class="btn btn-reset btn-sm" onclick="resetWeek(event, '${week.id}', '${week.title}')" title="Reset progress for this topic">↺ Reset</button>
         </div>
       `;
+      card.onclick = () => { window.location.href = `lecture.html?week=${week.id}`; };
     }
 
     // ── Init ───────────────────────────────────────────────

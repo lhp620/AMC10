@@ -32,6 +32,7 @@ const App = (() => {
     return progress[weekId] || {
       lectureRead: false,
       problems: {},
+      attempts: {},
       completed: false,
       score: 0
     };
@@ -50,18 +51,27 @@ const App = (() => {
   }
 
   function saveProblemResult(weekId, problemId, result) {
-    // result: 'correct', 'incorrect', 'skipped'
+    // result: 'correct' (1pt), 'partial' (0.5pt), 'incorrect' (0pt)
     const wp = getWeekProgress(weekId);
     wp.problems[problemId] = result;
 
-    // Recalculate score
+    // Recalculate score with partial credit
     const week = ContentRegistry.getWeek(weekId);
     if (week) {
-      const correctCount = week.problems.filter(p => wp.problems[p.id] === 'correct').length;
-      wp.score = correctCount;
+      wp.score = week.problems.reduce((sum, p) => {
+        const r = wp.problems[p.id];
+        return sum + (r === 'correct' ? 1 : r === 'partial' ? 0.5 : 0);
+      }, 0);
       wp.completed = Object.keys(wp.problems).length === week.problems.length;
     }
 
+    saveWeekProgress(weekId, wp);
+  }
+
+  function saveAttemptCount(weekId, problemId, count) {
+    const wp = getWeekProgress(weekId);
+    if (!wp.attempts) wp.attempts = {};
+    wp.attempts[problemId] = count;
     saveWeekProgress(weekId, wp);
   }
 
@@ -77,7 +87,7 @@ const App = (() => {
       if (wp) {
         // Only count correct + incorrect as "solved" (not skipped/hint views)
         const solved = week.problems.filter(p =>
-          wp.problems[p.id] === 'correct' || wp.problems[p.id] === 'incorrect'
+          wp.problems[p.id] === 'correct' || wp.problems[p.id] === 'partial' || wp.problems[p.id] === 'incorrect'
         ).length;
         totalSolved += solved;
         totalCorrect += wp.score || 0;
@@ -213,6 +223,7 @@ const App = (() => {
     saveWeekProgress,
     markLectureRead,
     saveProblemResult,
+    saveAttemptCount,
     getOverallStats,
     resetWeekProgress,
     renderMath,
