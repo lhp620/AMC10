@@ -9,13 +9,13 @@
 :root {
   --bg-primary: #0a0a1a;
   --bg-secondary: #0f0f2a;
-  --bg-card: rgba(22, 22, 55, 0.6);
-  --bg-card-hover: rgba(30, 30, 70, 0.75);
-  --bg-glass: rgba(255, 255, 255, 0.04);
-  --bg-glass-strong: rgba(255, 255, 255, 0.08);
+  --bg-card: rgba(28, 26, 74, 0.95);
+  --bg-card-hover: rgba(38, 35, 95, 0.98);
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --bg-glass-strong: rgba(255, 255, 255, 0.09);
 
-  --border-glass: rgba(255, 255, 255, 0.08);
-  --border-glass-hover: rgba(255, 255, 255, 0.15);
+  --border-glass: rgba(255, 255, 255, 0.13);
+  --border-glass-hover: rgba(255, 255, 255, 0.25);
 
   --text-primary: #e8e8f0;
   --text-secondary: #9898b8;
@@ -257,6 +257,25 @@ body::before {
   line-height: 1.7;
 }
 
+.kofi-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #ff5f5f, #ff9f43);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 16px rgba(255, 95, 95, 0.35);
+  margin-bottom: 8px;
+}
+
+.kofi-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(255, 95, 95, 0.5);
+}
+
 /* ─── Stats Row ───────────────────────────────────────── */
 .stats-row {
   display: flex;
@@ -310,6 +329,7 @@ body::before {
   color: inherit;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .week-card::before {
@@ -647,6 +667,8 @@ body::before {
 .lecture-content p {
   margin-bottom: 12px;
   color: var(--text-primary);
+  font-size: 1.3rem;
+  line-height: 1.75;
 }
 
 .lecture-content ul,
@@ -658,6 +680,8 @@ body::before {
 .lecture-content li {
   margin-bottom: 8px;
   color: var(--text-primary);
+  font-size: 1.3rem;
+  line-height: 1.75;
 }
 
 .lecture-content strong {
@@ -667,7 +691,7 @@ body::before {
 
 /* KaTeX overrides */
 .katex {
-  font-size: 1.05em !important;
+  font-size: 1.2em !important;
   color: var(--text-bright) !important;
 }
 
@@ -905,6 +929,12 @@ body::before {
   background: rgba(255,77,106,0.15);
 }
 
+.practice-dot.partial {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  background: rgba(255, 215, 0, 0.15);
+}
+
 .practice-dot.skipped {
   border-color: var(--accent-orange);
   color: var(--accent-orange);
@@ -1006,6 +1036,22 @@ body::before {
 .answer-input.incorrect {
   border-color: var(--accent-red);
   background: rgba(255, 77, 106, 0.06);
+}
+
+.answer-input.partial {
+  border-color: var(--accent-gold);
+  background: rgba(255, 215, 0, 0.06);
+}
+
+.attempt-feedback {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-red);
+  background: rgba(255, 77, 106, 0.08);
+  border: 1px solid rgba(255, 77, 106, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  margin-bottom: 12px;
 }
 
 .answer-input::placeholder {
