@@ -260,7 +260,7 @@
         </div>
         <div class="week-card-footer">
           <a href="lecture.html?week=${week.id}" class="btn btn-primary btn-sm week-card-btn" onclick="event.stopPropagation()">Study →</a>
-          <button class="btn btn-reset btn-sm" onclick="resetWeek(event, '${week.id}', '${week.title}')" title="Reset progress for this topic">↺ Reset</button>
+          <button class="btn btn-reset btn-sm" data-week-id="${week.id}" data-week-title="${week.title.replace(/"/g, '&quot;')}" onclick="resetWeek(event, this.dataset.weekId, this.dataset.weekTitle)" title="Reset progress for this topic">↺ Reset</button>
         </div>
       `;
       card.onclick = () => { window.location.href = `lecture.html?week=${week.id}`; };
@@ -282,6 +282,15 @@
       });
 
       App.updateNavProgress();
+
+      // Re-render when another device syncs progress via Firestore
+      window.addEventListener('progress:synced', () => {
+        refreshStats();
+        ContentRegistry.getAllWeeks().forEach(week => {
+          const card = document.getElementById(`week-card-${week.id}`);
+          if (card) updateCard(card, week);
+        });
+      });
     });
   </script>
 </body>

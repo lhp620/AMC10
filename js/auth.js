@@ -7,7 +7,7 @@ const Auth = (() => {
   const USERS_COL = 'users';
   const SYNC_KEY  = 'amc10_firebase_synced'; // sessionStorage flag to prevent reload loops
 
-  let db, auth, currentUser = null;
+  let db, auth, currentUser = null, unsubscribeWatch = null;
 
   // ─── Config check ───────────────────────────────────────
   function isConfigured() {
@@ -60,10 +60,39 @@ const Auth = (() => {
     });
   }
 
-  // ─── Cloud sync on sign-in ──────────────────────────────
+  // ─── Real-time Firestore listener ──────────────────────
+  // Fires whenever another device writes progress. Updates localStorage
+  // and dispatches 'progress:synced' so pages can re-render.
+  function watchProgress(user) {
+    if (unsubscribeWatch) unsubscribeWatch(); // clean up any previous listener
+
+    unsubscribeWatch = db.collection(USERS_COL).doc(user.uid)
+      .onSnapshot((doc) => {
+        if (!doc.exists || !doc.data().progress) return;
+        // hasPendingWrites = true means this snapshot is from our own write
+        // being echoed back — skip it to avoid re-rendering unnecessarily.
+        if (doc.metadata.hasPendingWrites) return;
+
+        const cloudProgress  = doc.data().progress;
+        const localStr       = localStorage.getItem('amc10_progress') || '{}';
+        const cloudStr       = JSON.stringify(cloudProgress);
+
+        if (cloudStr !== localStr) {
+          // Write directly to localStorage, bypassing App.saveProgress so we
+          // don't trigger another Firestore write in an infinite loop.
+          localStorage.setItem('amc10_progress', cloudStr);
+          window.dispatchEvent(new CustomEvent('progress:synced'));
+        }
+      }, (e) => console.warn('Firestore watch error:', e));
+  }
+
+  // ─── Initial cloud sync on sign-in ─────────────────────
   async function syncFromCloud(user) {
-    // Already synced this browser session — skip to avoid reload loops
-    if (sessionStorage.getItem(SYNC_KEY)) return;
+    if (sessionStorage.getItem(SYNC_KEY)) {
+      // Already did the initial load this session — just watch for changes
+      watchProgress(user);
+      return;
+    }
 
     try {
       const docRef = db.collection(USERS_COL).doc(user.uid);
@@ -71,12 +100,12 @@ const Auth = (() => {
 
       if (doc.exists && doc.data().progress &&
           Object.keys(doc.data().progress).length > 0) {
-        // Cloud data exists → overwrite localStorage, then refresh so the
-        // page re-renders with the cloud progress
-        const cloudProgress = doc.data().progress;
-        localStorage.setItem('amc10_progress', JSON.stringify(cloudProgress));
+        // Cloud data exists → load into localStorage and reload once so the
+        // page renders with the correct progress from the start.
+        localStorage.setItem('amc10_progress', JSON.stringify(doc.data().progress));
         sessionStorage.setItem(SYNC_KEY, '1');
         window.location.reload();
+        // watchProgress will be started after the reload via the branch above
       } else {
         // First login → migrate any existing local progress to Firestore
         const localProgress = App.getProgress();
@@ -92,10 +121,12 @@ const Auth = (() => {
         }
         await docRef.set(payload, { merge: true });
         sessionStorage.setItem(SYNC_KEY, '1');
+        watchProgress(user);
       }
     } catch (e) {
       console.warn('Cloud sync error:', e);
-      sessionStorage.setItem(SYNC_KEY, '1'); // don't keep retrying
+      sessionStorage.setItem(SYNC_KEY, '1');
+      watchProgress(user);
     }
   }
 
@@ -116,6 +147,7 @@ const Auth = (() => {
 
   function signOut() {
     if (!auth) return;
+    if (unsubscribeWatch) { unsubscribeWatch(); unsubscribeWatch = null; }
     auth.signOut().then(() => {
       sessionStorage.removeItem(SYNC_KEY);
       App.toast('Signed out', 'success');

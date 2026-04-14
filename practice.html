@@ -158,6 +158,9 @@
 
       PracticeEngine.init();
       App.updateNavProgress();
+
+      // Update nav progress bar when another device syncs via Firestore
+      window.addEventListener('progress:synced', () => App.updateNavProgress());
     });
   </script>
 </body>
