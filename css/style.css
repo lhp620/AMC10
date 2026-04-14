@@ -1354,6 +1354,82 @@ body::before {
   to { transform: rotate(360deg); }
 }
 
+/* ─── Auth Button ─────────────────────────────────────── */
+.nav-auth {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.btn-signin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-signin:hover {
+  border-color: var(--border-glass-hover);
+  color: var(--text-bright);
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-purple);
+  flex-shrink: 0;
+}
+
+.nav-user-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-signout {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-signout:hover {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+@media (max-width: 768px) {
+  .nav-auth { display: none; }
+}
+
 /* ─── Empty State ─────────────────────────────────────── */
 .empty-state {
   text-align: center;

@@ -75,6 +75,7 @@
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://www.gstatic.com">
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -102,6 +103,7 @@
         </div>
         <span>solved</span>
       </div>
+      <div id="navAuthBtn" class="nav-auth"></div>
     </nav>
   </header>
 
@@ -161,6 +163,11 @@
     </defs>
   </svg>
 
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
   <!-- Scripts -->
   <script src="data/batch1.js"></script>
   <script src="data/batch2.js"></script>
@@ -169,6 +176,8 @@
   <script src="data/batch5.js"></script>
   <script src="js/content.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
 
   <script>
     // ── Global helpers ─────────────────────────────────────
