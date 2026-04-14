@@ -46,7 +46,7 @@ const Auth = (() => {
     window.onProgressSaved = function (progress) {
       if (currentUser) {
         db.collection(USERS_COL).doc(currentUser.uid)
-          .set({ progress }, { merge: true })
+          .update({ progress })
           .catch(e => console.warn('Firestore sync failed:', e));
       }
     };
