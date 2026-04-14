@@ -39,10 +39,11 @@ const Auth = (() => {
       return;
     }
 
-    // Wrap App.saveProgress so every write also syncs to Firestore
-    const origSave = App.saveProgress.bind(App);
-    App.saveProgress = function (progress) {
-      origSave(progress);
+    // Hook into App's saveProgress so every write also syncs to Firestore.
+    // We use window.onProgressSaved (called from inside the App IIFE) rather
+    // than replacing App.saveProgress, because internal App functions bypass
+    // the public method and call the private saveProgress directly.
+    window.onProgressSaved = function (progress) {
       if (currentUser) {
         db.collection(USERS_COL).doc(currentUser.uid)
           .set({ progress }, { merge: true })

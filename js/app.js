@@ -22,6 +22,10 @@ const App = (() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
       // Also set a session cookie
       setCookie(COOKIE_NAME, '1', 365);
+      // Notify any external listeners (e.g. Firestore sync in auth.js)
+      if (typeof window.onProgressSaved === 'function') {
+        window.onProgressSaved(progress);
+      }
     } catch (e) {
       console.error('Failed to save progress:', e);
     }
